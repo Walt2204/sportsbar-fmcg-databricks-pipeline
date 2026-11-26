@@ -1,0 +1,12 @@
+# Raw data is not committed - it lives in the Unity Catalog volume
+*.csv
+data/
+
+# Local / IDE
+.DS_Store
+.idea/
+.vscode/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.databricks/
