@@ -1,0 +1,50 @@
+{
+  "name": "SportsBar_Daily_Pipeline",
+  "description": "Daily refresh: rebuild the 3 dimensions in parallel, then incrementally load new order files from the Landing volume into Bronze -> Silver -> Gold.",
+  "schedule": {
+    "quartz_cron_expression": "0 15 12 * * ?",
+    "timezone_id": "Asia/Kolkata",
+    "pause_status": "UNPAUSED"
+  },
+  "max_concurrent_runs": 1,
+  "tasks": [
+    {
+      "task_key": "Customers",
+      "notebook_task": {
+        "notebook_path": "notebooks/2_dimension_data_processing/customer_data_processing",
+        "source": "WORKSPACE"
+      }
+    },
+    {
+      "task_key": "Products",
+      "notebook_task": {
+        "notebook_path": "notebooks/2_dimension_data_processing/2_products_data_processing",
+        "source": "WORKSPACE"
+      }
+    },
+    {
+      "task_key": "Pricing",
+      "notebook_task": {
+        "notebook_path": "notebooks/2_dimension_data_processing/3_pricing_data_processing",
+        "source": "WORKSPACE"
+      }
+    },
+    {
+      "task_key": "Incremental_fact",
+      "depends_on": [
+        { "task_key": "Customers" },
+        { "task_key": "Products" },
+        { "task_key": "Pricing" }
+      ],
+      "run_if": "ALL_SUCCESS",
+      "notebook_task": {
+        "notebook_path": "notebooks/3_fact_data_processing/2_incremental_load_fact",
+        "source": "WORKSPACE",
+        "base_parameters": {
+          "catalog": "fmcg",
+          "data_source": "orders"
+        }
+      }
+    }
+  ]
+}
